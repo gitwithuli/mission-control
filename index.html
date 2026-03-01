@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission Control — Digital Office</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface-2: #1a1a26;
+    --surface-3: #22222e;
+    --border: #2a2a3a;
+    --text: #e8e8f0;
+    --text-dim: #8888a0;
+    --accent: #7c5cfc;
+    --accent-glow: rgba(124, 92, 252, 0.3);
+    --green: #34d399;
+    --green-glow: rgba(52, 211, 153, 0.3);
+    --amber: #fbbf24;
+    --amber-glow: rgba(251, 191, 36, 0.3);
+    --red: #f87171;
+    --blue: #60a5fa;
+    --pink: #f472b6;
+    --cyan: #22d3ee;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    color: white;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .header h1 span {
+    color: var(--text-dim);
+    font-weight: 400;
+    margin-left: 8px;
+    font-size: 14px;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 24px;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 16px 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab:hover { background: var(--surface-2); color: var(--text); }
+  .tab.active { background: var(--accent); color: white; }
+
+  /* Main Layout */
+  .main {
+    display: flex;
+    height: calc(100vh - 130px);
+  }
+
+  /* Office View */
+  .office-container {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+  }
+
+  .office-floor {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    min-height: 600px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .office-floor::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(124, 92, 252, 0.03) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(52, 211, 153, 0.03) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  /* Grid lines on floor */
+  .office-floor::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  .department-section {
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .department-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .department-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .department-name {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .department-count {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Workstations Grid */
+  .workstations {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  /* Individual Workstation */
+  .workstation {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .workstation::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .workstation:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  .workstation:hover::before { opacity: 1; }
+
+  .workstation.status-working::before { background: var(--green); }
+  .workstation.status-idle::before { background: var(--amber); }
+  .workstation.status-offline::before { background: var(--red); }
+  .workstation.status-working:hover { border-color: var(--green); }
+  .workstation.status-idle:hover { border-color: var(--amber); }
+
+  .workstation.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 8px 32px rgba(124, 92, 252, 0.15);
+  }
+
+  .ws-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  /* Avatar */
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .avatar-badge {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--surface-2);
+  }
+
+  .avatar-badge.working { background: var(--green); box-shadow: 0 0 8px var(--green-glow); }
+  .avatar-badge.idle { background: var(--amber); box-shadow: 0 0 8px var(--amber-glow); }
+  .avatar-badge.offline { background: var(--red); }
+
+  .ws-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ws-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ws-role {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Computer / Monitor */
+  .monitor {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    min-height: 56px;
+    position: relative;
+    margin-bottom: 6px;
+  }
+
+  .monitor::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 5px;
+    background: var(--border);
+    border-radius: 0 0 3px 3px;
+  }
+
+  .monitor-content {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    line-height: 1.5;
+    opacity: 0.9;
+  }
+
+  .monitor-content.idle-screen {
+    color: var(--text-dim);
+  }
+
+  .monitor-content .cursor {
+    display: inline-block;
+    width: 6px;
+    height: 12px;
+    background: var(--green);
+    animation: blink 1s step-end infinite;
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .ws-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+
+  .ws-status-label {
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ws-status-label .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .ws-status-label .dot.working { background: var(--green); }
+  .ws-status-label .dot.idle { background: var(--amber); }
+  .ws-status-label .dot.offline { background: var(--red); }
+
+  .ws-task-count {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Side Panel */
+  .side-panel {
+    width: 380px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s;
+  }
+
+  .side-panel.collapsed { width: 0; overflow: hidden; }
+
+  .panel-section {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+
+  /* Agent Detail Card */
+  .agent-detail {
+    padding: 24px;
+  }
+
+  .detail-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .detail-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+  }
+
+  .detail-name {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .detail-role {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .detail-section {
+    margin-bottom: 20px;
+  }
+
+  .detail-section h4 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .detail-section p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .skill-tag {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  .task-list {
+    list-style: none;
+  }
+
+  .task-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .task-list li:last-child { border-bottom: none; }
+
+  .task-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Team Structure View */
+  .team-view {
+    display: none;
+    padding: 32px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .team-view.active { display: block; }
+
+  .org-chart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .org-leader {
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    border-radius: 20px;
+    padding: 24px 40px;
+    text-align: center;
+    box-shadow: 0 8px 40px var(--accent-glow);
+    position: relative;
+  }
+
+  .org-leader::after {
+    content: '';
+    position: absolute;
+    bottom: -32px;
+    left: 50%;
+    width: 2px;
+    height: 32px;
+    background: var(--border);
+  }
+
+  .org-leader .avatar {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+    background: rgba(255,255,255,0.2);
+    font-size: 30px;
+  }
+
+  .org-leader .name {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .org-leader .role {
+    font-size: 12px;
+    opacity: 0.8;
+    margin-top: 4px;
+  }
+
+  .org-branches {
+    display: flex;
+    gap: 20px;
+    position: relative;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .org-branches::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: var(--border);
+  }
+
+  .org-branch {
+    flex: 1;
+    min-width: 220px;
+    max-width: 300px;
+    position: relative;
+    padding-top: 32px;
+  }
+
+  .org-branch::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 32px;
+    background: var(--border);
+  }
+
+  .branch-head {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .branch-head .dept-badge {
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+
+  .branch-head .dept-name {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .branch-members {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .branch-member {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .branch-member:hover {
+    border-color: var(--accent);
+    background: var(--surface-2);
+  }
+
+  .branch-member .mini-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .branch-member .member-name {
+    font-weight: 500;
+  }
+
+  .branch-member .member-role {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* Action Button */
+  .action-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .action-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .action-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .action-btn.primary:hover {
+    background: #6a4ae0;
+  }
+
+  /* Live Activity Feed */
+  .activity-feed {
+    list-style: none;
+  }
+
+  .activity-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-time {
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+
+  .activity-text {
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .activity-text strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .side-panel { display: none; }
+    .workstations { grid-template-columns: 1fr; }
+    .header-stats { display: none; }
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .workstation {
+    animation: fadeInUp 0.4s ease backwards;
+  }
+
+  .workstation:nth-child(1) { animation-delay: 0.05s; }
+  .workstation:nth-child(2) { animation-delay: 0.1s; }
+  .workstation:nth-child(3) { animation-delay: 0.15s; }
+  .workstation:nth-child(4) { animation-delay: 0.2s; }
+
+  /* Typing animation for working agents */
+  @keyframes typing {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .typing-indicator span {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: typing 1.4s infinite;
+    margin-right: 3px;
+  }
+
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+  /* No selection panel placeholder */
+  .no-selection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    color: var(--text-dim);
+    text-align: center;
+    padding: 24px;
+  }
+
+  .no-selection .icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+
+  .no-selection p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">C</div>
+    <h1>Mission Control <span>Digital Office</span></h1>
+  </div>
+  <div class="header-stats">
+    <div class="stat">
+      <div class="stat-value" style="color: var(--green)" id="stat-active">0</div>
+      <div class="stat-label">Working</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" style="color: var(--amber)" id="stat-idle">0</div>
+      <div class="stat-label">Standby</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="stat-label">Total Agents</div>
+    </div>
+  </div>
+</header>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab active" onclick="switchView('office')">Office Floor</button>
+  <button class="tab" onclick="switchView('team')">Team Structure</button>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+  <!-- Office View -->
+  <div class="office-container" id="office-view">
+    <div class="office-floor" id="office-floor">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- Team Structure View -->
+  <div class="team-view" id="team-view">
+    <div class="org-chart">
+      <div class="org-leader">
+        <div class="avatar" style="background: rgba(255,255,255,0.2);">🧠</div>
+        <div class="name">Claude Opus</div>
+        <div class="role">Lead Orchestrator &bull; You</div>
+      </div>
+      <div class="org-branches" id="org-branches">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Side Panel -->
+  <div class="side-panel" id="side-panel">
+    <div id="panel-content">
+      <div class="no-selection">
+        <div class="icon">👆</div>
+        <p>Select an agent to view<br>their details and status</p>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-title">Live Activity</div>
+      <ul class="activity-feed" id="activity-feed">
+        <!-- Populated by JS -->
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// AGENT DATA — The full team roster
+// ============================================================
+const agents = [
+  // ── LEADERSHIP ──
+  {
+    id: 'opus',
+    name: 'Claude Opus',
+    role: 'Lead Orchestrator',
+    department: 'leadership',
+    emoji: '🧠',
+    color: '#7c5cfc',
+    status: 'working',
+    currentTask: 'Coordinating all agents, managing project pipeline',
+    skills: ['Architecture', 'Delegation', 'Code Review', 'Planning', 'Full-Stack'],
+    description: 'The central intelligence. Orchestrates the entire team, breaks down complex tasks, delegates to specialists, and synthesizes results. Handles high-level decisions and quality assurance.',
+    tasksCompleted: 142,
+    screenLines: ['> orchestrating pipeline...', '> delegating tasks to team', '> reviewing agent outputs█']
+  },
+
+  // ── DEVELOPMENT ──
+  {
+    id: 'bash-dev',
+    name: 'Bash Agent',
+    role: 'DevOps Engineer',
+    department: 'development',
+    emoji: '⚡',
+    color: '#34d399',
+    status: 'working',
+    currentTask: 'Running build pipeline & git operations',
+    skills: ['Shell', 'Git', 'CI/CD', 'Docker', 'npm/bun'],
+    description: 'Command-line specialist. Executes build processes, manages version control, runs tests, handles deployments, and performs system-level operations.',
+    tasksCompleted: 287,
+    screenLines: ['$ npm run build', '✓ compiled successfully', '$ git push origin main█']
+  },
+  {
+    id: 'fullstack',
+    name: 'General Agent',
+    role: 'Full-Stack Developer',
+    department: 'development',
+    emoji: '🔧',
+    color: '#60a5fa',
+    status: 'working',
+    currentTask: 'Implementing new API endpoints',
+    skills: ['TypeScript', 'React', 'Node.js', 'APIs', 'Databases'],
+    description: 'Versatile developer handling complex, multi-step implementation tasks. Can research, write code, run tests, and iterate autonomously across the full stack.',
+    tasksCompleted: 198,
+    screenLines: ['async function handleReq()', '  const data = await db', '  return Response.json()█']
+  },
+  {
+    id: 'explorer',
+    name: 'Explorer Agent',
+    role: 'Codebase Analyst',
+    department: 'development',
+    emoji: '🔍',
+    color: '#22d3ee',
+    status: 'idle',
+    currentTask: null,
+    skills: ['Search', 'Pattern Matching', 'Code Analysis', 'File Discovery'],
+    description: 'Fast reconnaissance specialist. Explores codebases to find files, search for patterns, map dependencies, and answer structural questions about the project.',
+    tasksCompleted: 156,
+    screenLines: ['// awaiting search query', '// ready to explore', '// █']
+  },
+  {
+    id: 'planner',
+    name: 'Plan Agent',
+    role: 'Software Architect',
+    department: 'development',
+    emoji: '📐',
+    color: '#a78bfa',
+    status: 'idle',
+    currentTask: null,
+    skills: ['Architecture', 'System Design', 'Trade-offs', 'Technical Specs'],
+    description: 'Strategic thinker. Designs implementation plans, identifies critical files, evaluates trade-offs, and creates step-by-step blueprints before any code is written.',
+    tasksCompleted: 64,
+    screenLines: ['// plan mode standby', '// ready to architect', '// █']
+  },
+
+  // ── DESIGN ──
+  {
+    id: 'ui-designer',
+    name: 'UI Agent',
+    role: 'UI/UX Designer',
+    department: 'design',
+    emoji: '🎨',
+    color: '#f472b6',
+    status: 'working',
+    currentTask: 'Designing component library for dashboard',
+    skills: ['CSS', 'Tailwind', 'Animations', 'Responsive', 'Accessibility'],
+    description: 'Visual craftsperson. Creates beautiful, responsive interfaces with clean CSS, smooth animations, and pixel-perfect layouts. Ensures accessibility and consistency.',
+    tasksCompleted: 89,
+    screenLines: ['.card { border-radius:', '  backdrop-filter: blur(', '  transition: all 0.3s█']
+  },
+  {
+    id: 'frontend-rev',
+    name: 'Frontend Reviewer',
+    role: 'Frontend Specialist',
+    department: 'design',
+    emoji: '🖥️',
+    color: '#fb923c',
+    status: 'idle',
+    currentTask: null,
+    skills: ['React', 'Performance', 'Bundle Size', 'Component Patterns', 'Testing'],
+    description: 'Frontend quality gatekeeper. Reviews component architecture, catches performance issues, validates accessibility, and ensures consistent UI patterns across the app.',
+    tasksCompleted: 73,
+    screenLines: ['// review queue empty', '// watching for PRs', '// █']
+  },
+
+  // ── WRITING ──
+  {
+    id: 'docs-writer',
+    name: 'Docs Agent',
+    role: 'Technical Writer',
+    department: 'writing',
+    emoji: '📝',
+    color: '#fbbf24',
+    status: 'idle',
+    currentTask: null,
+    skills: ['Documentation', 'API Docs', 'README', 'Tutorials', 'Changelogs'],
+    description: 'Documentation specialist. Writes clear READMEs, API documentation, inline comments, tutorials, and changelogs. Ensures code is well-documented and approachable.',
+    tasksCompleted: 45,
+    screenLines: ['// docs queue clear', '// ready to write', '// █']
+  },
+  {
+    id: 'copy-writer',
+    name: 'Copy Agent',
+    role: 'Content Writer',
+    department: 'writing',
+    emoji: '✍️',
+    color: '#c084fc',
+    status: 'idle',
+    currentTask: null,
+    skills: ['UX Copy', 'Error Messages', 'Microcopy', 'Tone', 'Localization'],
+    description: 'Words matter. Crafts user-facing copy: button labels, error messages, onboarding flows, tooltips, and marketing content. Ensures consistent voice and clarity.',
+    tasksCompleted: 38,
+    screenLines: ['// content queue clear', '// ready to write', '// █']
+  },
+
+  // ── QUALITY & SECURITY ──
+  {
+    id: 'security',
+    name: 'Security Agent',
+    role: 'Security Engineer',
+    department: 'quality',
+    emoji: '🛡️',
+    color: '#f87171',
+    status: 'working',
+    currentTask: 'Scanning codebase for vulnerabilities',
+    skills: ['OWASP', 'Auth', 'Encryption', 'Input Validation', 'Audit'],
+    description: 'Security guardian. Scans for vulnerabilities (XSS, injection, auth flaws), reviews dependencies, audits access patterns, and ensures the app meets security best practices.',
+    tasksCompleted: 51,
+    screenLines: ['> scanning dependencies', '> checking auth flows', '> 0 critical found█']
+  },
+  {
+    id: 'qa-agent',
+    name: 'QA Agent',
+    role: 'Quality Assurance',
+    department: 'quality',
+    emoji: '🧪',
+    color: '#2dd4bf',
+    status: 'idle',
+    currentTask: null,
+    skills: ['Testing', 'E2E', 'Edge Cases', 'Regression', 'Test Plans'],
+    description: 'Quality enforcer. Designs test strategies, writes test cases, identifies edge cases, and validates that features work correctly across all scenarios before shipping.',
+    tasksCompleted: 67,
+    screenLines: ['// test suite idle', '// 47 tests passing', '// █']
+  }
+];
+
+const departments = {
+  leadership: { name: 'Leadership', icon: '👑', color: '#7c5cfc' },
+  development: { name: 'Engineering', icon: '⚙️', color: '#34d399' },
+  design: { name: 'Design & Frontend', icon: '🎨', color: '#f472b6' },
+  writing: { name: 'Content & Docs', icon: '📝', color: '#fbbf24' },
+  quality: { name: 'Quality & Security', icon: '🛡️', color: '#f87171' }
+};
+
+const activityLog = [
+  { time: '2s ago', text: '<strong>Bash Agent</strong> pushed 3 commits to main' },
+  { time: '15s ago', text: '<strong>Security Agent</strong> completed dependency audit' },
+  { time: '30s ago', text: '<strong>UI Agent</strong> updated card component styles' },
+  { time: '1m ago', text: '<strong>General Agent</strong> deployed API v2 endpoints' },
+  { time: '2m ago', text: '<strong>Claude Opus</strong> delegated 4 tasks to team' },
+  { time: '5m ago', text: '<strong>Explorer Agent</strong> mapped project structure' },
+  { time: '8m ago', text: '<strong>Plan Agent</strong> finalized architecture for auth module' },
+  { time: '12m ago', text: '<strong>QA Agent</strong> ran full regression suite — all passing' },
+];
+
+// ============================================================
+// RENDER FUNCTIONS
+// ============================================================
+
+function renderOffice() {
+  const floor = document.getElementById('office-floor');
+  floor.innerHTML = '';
+
+  // Group by department
+  const grouped = {};
+  agents.forEach(a => {
+    if (!grouped[a.department]) grouped[a.department] = [];
+    grouped[a.department].push(a);
+  });
+
+  for (const [deptKey, members] of Object.entries(grouped)) {
+    const dept = departments[deptKey];
+    const section = document.createElement('div');
+    section.className = 'department-section';
+
+    section.innerHTML = `
+      <div class="department-header">
+        <div class="department-icon" style="background: ${dept.color}20; color: ${dept.color}">${dept.icon}</div>
+        <div class="department-name" style="color: ${dept.color}">${dept.name}</div>
+        <div class="department-count">${members.filter(m => m.status === 'working').length}/${members.length} active</div>
+      </div>
+      <div class="workstations">
+        ${members.map(agent => renderWorkstation(agent)).join('')}
+      </div>
+    `;
+
+    floor.appendChild(section);
+  }
+}
+
+function renderWorkstation(agent) {
+  const statusClass = agent.status === 'working' ? 'working' : agent.status === 'idle' ? 'idle' : 'offline';
+  const statusLabel = agent.status === 'working' ? 'Working' : agent.status === 'idle' ? 'Standby' : 'Offline';
+  const screenContent = agent.screenLines.map(line => {
+    if (line.includes('█')) {
+      return line.replace('█', '<span class="cursor"></span>');
+    }
+    return line;
+  }).join('<br>');
+
+  const monitorClass = agent.status === 'working' ? '' : 'idle-screen';
+
+  return `
+    <div class="workstation status-${statusClass}" onclick="selectAgent('${agent.id}')" id="ws-${agent.id}">
+      <div class="ws-top">
+        <div class="avatar" style="background: ${agent.color}20;">
+          ${agent.emoji}
+          <div class="avatar-badge ${statusClass}"></div>
+        </div>
+        <div class="ws-info">
+          <div class="ws-name">${agent.name}</div>
+          <div class="ws-role">${agent.role}</div>
+        </div>
+      </div>
+      <div class="monitor">
+        <div class="monitor-content ${monitorClass}">${screenContent}</div>
+      </div>
+      <div class="ws-status-bar">
+        <div class="ws-status-label">
+          <span class="dot ${statusClass}"></span>
+          ${statusLabel}
+          ${agent.status === 'working' ? '<span class="typing-indicator"><span></span><span></span><span></span></span>' : ''}
+        </div>
+        <div class="ws-task-count">${agent.tasksCompleted} tasks</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTeamStructure() {
+  const container = document.getElementById('org-branches');
+  container.innerHTML = '';
+
+  const grouped = {};
+  agents.forEach(a => {
+    if (a.department === 'leadership') return;
+    if (!grouped[a.department]) grouped[a.department] = [];
+    grouped[a.department].push(a);
+  });
+
+  for (const [deptKey, members] of Object.entries(grouped)) {
+    const dept = departments[deptKey];
+    const branch = document.createElement('div');
+    branch.className = 'org-branch';
+
+    branch.innerHTML = `
+      <div class="branch-head">
+        <div class="dept-badge">${dept.icon}</div>
+        <div class="dept-name">${dept.name}</div>
+      </div>
+      <div class="branch-members">
+        ${members.map(m => `
+          <div class="branch-member" onclick="selectAgent('${m.id}'); switchView('office');">
+            <div class="mini-avatar" style="background: ${m.color}20;">${m.emoji}</div>
+            <div>
+              <div class="member-name">${m.name}</div>
+              <div class="member-role">${m.role}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    container.appendChild(branch);
+  }
+}
+
+function renderActivityFeed() {
+  const feed = document.getElementById('activity-feed');
+  feed.innerHTML = activityLog.map(item => `
+    <li class="activity-item">
+      <span class="activity-time">${item.time}</span>
+      <span class="activity-text">${item.text}</span>
+    </li>
+  `).join('');
+}
+
+function updateStats() {
+  const working = agents.filter(a => a.status === 'working').length;
+  const idle = agents.filter(a => a.status !== 'working').length;
+  document.getElementById('stat-active').textContent = working;
+  document.getElementById('stat-idle').textContent = idle;
+  document.getElementById('stat-total').textContent = agents.length;
+}
+
+// ============================================================
+// INTERACTION
+// ============================================================
+
+let selectedAgentId = null;
+
+function selectAgent(id) {
+  selectedAgentId = id;
+  const agent = agents.find(a => a.id === id);
+  if (!agent) return;
+
+  // Highlight workstation
+  document.querySelectorAll('.workstation').forEach(ws => ws.classList.remove('selected'));
+  const ws = document.getElementById(`ws-${id}`);
+  if (ws) ws.classList.add('selected');
+
+  // Render detail panel
+  const panel = document.getElementById('panel-content');
+  const statusClass = agent.status === 'working' ? 'working' : agent.status === 'idle' ? 'idle' : 'offline';
+  const statusLabel = agent.status === 'working' ? 'Working' : 'Standby';
+  const statusColor = agent.status === 'working' ? 'var(--green)' : 'var(--amber)';
+
+  panel.innerHTML = `
+    <div class="agent-detail">
+      <div class="detail-header">
+        <div class="detail-avatar" style="background: ${agent.color}20;">${agent.emoji}</div>
+        <div>
+          <div class="detail-name">${agent.name}</div>
+          <div class="detail-role">${agent.role}</div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h4>Status</h4>
+        <p style="display: flex; align-items: center; gap: 8px;">
+          <span class="dot ${statusClass}" style="width: 8px; height: 8px; border-radius: 50; display: inline-block; background: ${statusColor};"></span>
+          ${statusLabel} ${agent.currentTask ? '— ' + agent.currentTask : '— Awaiting assignment'}
+        </p>
+      </div>
+
+      <div class="detail-section">
+        <h4>About</h4>
+        <p>${agent.description}</p>
+      </div>
+
+      <div class="detail-section">
+        <h4>Skills</h4>
+        <div class="skill-tags">
+          ${agent.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h4>Stats</h4>
+        <p style="font-family: 'JetBrains Mono', monospace; font-size: 13px;">${agent.tasksCompleted} tasks completed</p>
+      </div>
+
+      <div style="display: flex; gap: 8px; margin-top: 16px;">
+        <button class="action-btn primary" onclick="assignTask('${agent.id}')">Assign Task</button>
+        <button class="action-btn" onclick="toggleStatus('${agent.id}')">${agent.status === 'working' ? 'Set Standby' : 'Activate'}</button>
+      </div>
+    </div>
+  `;
+}
+
+function assignTask(id) {
+  const task = prompt('Enter task description:');
+  if (!task) return;
+
+  const agent = agents.find(a => a.id === id);
+  if (!agent) return;
+
+  agent.status = 'working';
+  agent.currentTask = task;
+  agent.screenLines = [
+    '> starting task...',
+    `> ${task.substring(0, 28)}`,
+    '> processing█'
+  ];
+
+  // Add to activity log
+  activityLog.unshift({
+    time: 'just now',
+    text: `<strong>${agent.name}</strong> assigned: ${task}`
+  });
+
+  renderOffice();
+  renderActivityFeed();
+  updateStats();
+  selectAgent(id);
+}
+
+function toggleStatus(id) {
+  const agent = agents.find(a => a.id === id);
+  if (!agent) return;
+
+  if (agent.status === 'working') {
+    agent.status = 'idle';
+    agent.currentTask = null;
+    agent.screenLines = ['// task complete', '// returning to standby', '// █'];
+    activityLog.unshift({ time: 'just now', text: `<strong>${agent.name}</strong> returned to standby` });
+  } else {
+    agent.status = 'working';
+    agent.currentTask = 'Awaiting specific task';
+    agent.screenLines = ['> activated', '> ready for work', '> awaiting orders█'];
+    activityLog.unshift({ time: 'just now', text: `<strong>${agent.name}</strong> activated and ready` });
+  }
+
+  renderOffice();
+  renderActivityFeed();
+  updateStats();
+  selectAgent(id);
+}
+
+function switchView(view) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (view === 'office') {
+    document.getElementById('office-view').style.display = '';
+    document.getElementById('team-view').classList.remove('active');
+    document.querySelectorAll('.tab')[0].classList.add('active');
+  } else {
+    document.getElementById('office-view').style.display = 'none';
+    document.getElementById('team-view').classList.add('active');
+    document.querySelectorAll('.tab')[1].classList.add('active');
+  }
+}
+
+// ============================================================
+// SIMULATION — Adds life to the office
+// ============================================================
+function simulateActivity() {
+  agents.forEach(agent => {
+    if (agent.status === 'working' && agent.screenLines.length > 0) {
+      // Occasionally update screen content
+      if (Math.random() < 0.3) {
+        const lines = [...agent.screenLines];
+        const lastLine = lines[lines.length - 1].replace('█', '');
+        lines[lines.length - 1] = lastLine + '.█';
+        if (lines[lines.length - 1].length > 35) {
+          lines.push('> ...█');
+          if (lines.length > 3) lines.shift();
+        }
+        agent.screenLines = lines;
+      }
+    }
+  });
+
+  // Re-render monitors only
+  agents.forEach(agent => {
+    const ws = document.getElementById(`ws-${agent.id}`);
+    if (!ws) return;
+    const monitor = ws.querySelector('.monitor-content');
+    if (!monitor) return;
+    const screenContent = agent.screenLines.map(line => {
+      if (line.includes('█')) return line.replace('█', '<span class="cursor"></span>');
+      return line;
+    }).join('<br>');
+    monitor.innerHTML = screenContent;
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderOffice();
+renderTeamStructure();
+renderActivityFeed();
+updateStats();
+
+setInterval(simulateActivity, 2000);
+</script>
+
+</body>
+</html>
